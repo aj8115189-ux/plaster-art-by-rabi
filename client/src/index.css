@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------
+   Theme variables. Values are space-separated R G B triplets so Tailwind
+   can apply opacity modifiers via rgb(var(--c-x) / <alpha-value>).
+   Toggling the "dark" class on <html> (see ThemeContext) swaps every
+   token below, which flips the entire site because every page is built
+   from these same plaster/mold/clay-* utility classes.
+   --------------------------------------------------------------------- */
+:root {
+  --c-plaster: 243 238 230;       /* page background (light) */
+  --c-plaster-deep: 231 222 203;  /* secondary surface (light) */
+  --c-mold: 33 31 28;             /* headings / ink (light) */
+  --c-mold-soft: 51 49 44;        /* ink hover state (light) */
+  --c-clay-text: 74 69 62;        /* body copy (light) */
+  --c-clay-muted: 122 116 106;    /* muted copy (light) */
+}
+
+.dark {
+  --c-plaster: 23 21 19;          /* page background (dark) */
+  --c-plaster-deep: 38 35 31;     /* secondary surface (dark) */
+  --c-mold: 240 235 226;          /* headings / ink (dark) */
+  --c-mold-soft: 220 213 199;     /* ink hover state (dark) */
+  --c-clay-text: 196 189 176;     /* body copy (dark) */
+  --c-clay-muted: 150 143 130;    /* muted copy (dark) */
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-plaster text-clay-text font-body antialiased transition-colors duration-300;
+    background-image: radial-gradient(circle at 1px 1px, rgb(var(--c-mold) / 3.5%) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-mold;
+  }
+  ::selection {
+    background-color: #C2A06C;
+    color: #211F1C;
+  }
+  :focus-visible {
+    outline: 2px solid #9C7A4D;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* ---- Layout helpers ---- */
+  .container-px {
+    @apply px-6 md:px-10 lg:px-16;
+  }
+  .section-py {
+    @apply py-16 md:py-24;
+  }
+
+  /* ---- Eyebrow label, used as the "stamped tag" structural device ---- */
+  .eyebrow {
+    @apply font-mono text-[11px] tracking-[0.22em] uppercase text-bronze-dark/80 inline-flex items-center gap-2;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply w-2 h-2 rounded-full bg-bronze inline-block;
+  }
+
+  /* ---- Buttons ---- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 font-body font-semibold text-sm tracking-wide rounded-organic-sm transition-all duration-300 ease-out select-none;
+  }
+  /* bg-mold/text-plaster are an inverted pair that flip together, so this
+     button stays correctly inverted against the page in both themes */
+  .btn-primary {
+    @apply btn bg-mold text-plaster shadow-relief-sm hover:shadow-relief hover:-translate-y-0.5 active:translate-y-0 hover:bg-mold-soft;
+  }
+  .btn-bronze {
+    @apply btn bg-gradient-to-br from-bronze-light to-bronze text-ebony shadow-relief-sm hover:shadow-relief hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-ghost {
+    @apply btn bg-plaster/40 backdrop-blur-glass border border-mold/15 text-mold hover:bg-plaster/70 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-outline {
+    @apply btn bg-transparent border border-mold/30 text-mold hover:bg-mold hover:text-plaster hover:-translate-y-0.5;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+  .btn-disabled {
+    @apply opacity-40 cursor-not-allowed pointer-events-none;
+  }
+
+  /* ---- Glass surfaces ---- */
+  .glass {
+    @apply bg-plaster/50 backdrop-blur-glass border border-mold/10 shadow-glass;
+  }
+  /* Always-dark glass panel (CTA bands etc.) — uses static ebony/bone so it
+     doesn't flip with the page theme, for a consistent accent band */
+  .glass-dark {
+    @apply bg-ebony/70 backdrop-blur-glass border border-bone/10 text-bone shadow-glass;
+  }
+
+  /* ---- Cards: the "relief" signature ---- */
+  .card-relief {
+    @apply bg-plaster-deep/70 backdrop-blur-sm border border-mold/10 rounded-organic shadow-relief-sm transition-all duration-500 ease-out;
+  }
+  .card-relief:hover {
+    @apply shadow-relief-lg -translate-y-1.5;
+  }
+
+  /* ---- Inputs ---- */
+  .field-label {
+    @apply font-mono text-[11px] tracking-[0.14em] uppercase text-clay-muted mb-2 block;
+  }
+  .field-input {
+    @apply w-full px-4 py-3 rounded-organic-sm bg-plaster-deep/70 border border-mold/15 text-mold placeholder:text-clay-muted/70 focus:bg-plaster-deep focus:border-bronze transition-colors duration-200 outline-none;
+  }
+  .field-textarea {
+    @apply field-input resize-none;
+  }
+
+  /* ---- Misc ---- */
+  .hairline {
+    @apply h-px bg-mold/10 w-full;
+  }
+  .chip {
+    @apply font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-mold/10 text-clay-text;
+  }
+  .skeleton {
+    @apply bg-gradient-to-r from-plaster-deep via-plaster/70 to-plaster-deep bg-[length:200%_100%] animate-shimmer rounded-organic-sm;
+  }
+
+  /* ---- Dark/light toggle switch ---- */
+  .theme-toggle {
+    @apply relative w-11 h-6 rounded-full bg-mold/15 border border-mold/15 transition-colors duration-300 shrink-0;
+  }
+  .theme-toggle-thumb {
+    @apply absolute top-0.5 left-0.5 w-[18px] h-[18px] rounded-full bg-bronze shadow-relief-sm transition-transform duration-300 flex items-center justify-center text-[10px] text-bone;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .pour-edge {
+    clip-path: polygon(0% 4%, 6% 0%, 96% 1%, 100% 6%, 99% 95%, 93% 100%, 4% 99%, 0% 94%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
